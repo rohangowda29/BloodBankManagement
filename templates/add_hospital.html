@@ -1,0 +1,192 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Hospital | Blood Bank</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            display: block;
+            background: #f4f6f9;
+            padding: 0;
+        }
+
+        .form-card {
+            background: white;
+            padding: 30px;
+            border-radius: 12px;
+            max-width: 750px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+        }
+
+        .form-card label {
+            display: block;
+            margin: 15px 0 7px;
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-card input,
+        .form-card textarea {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            box-sizing: border-box;
+            margin: 0;
+        }
+
+        .form-card textarea {
+            min-height: 100px;
+            resize: vertical;
+        }
+
+        .form-card button {
+            width: auto;
+            padding: 12px 22px;
+            background: #a4161a;
+            border-radius: 7px;
+            margin-top: 22px;
+        }
+
+        .form-card button:hover {
+            background: #780000;
+        }
+
+        .cancel-link {
+            display: inline-block;
+            margin-left: 12px;
+            color: #780000;
+            text-decoration: none;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        .error {
+            background: #ffe5e5;
+            color: #b00020;
+        }
+
+        .success {
+            background: #e4f5e9;
+            color: #176b35;
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <h2>Blood Bank</h2>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('donors') }}">Donors</a>
+            <a href="{{ url_for('donations') }}">Donations</a>
+            <a href="{{ url_for('inventory') }}">Blood Inventory</a>
+            <a href="{{ url_for('hospitals') }}" class="active">Hospitals</a>
+            <a href="#">Blood Requests</a>
+            <a href="#">Distribution</a>
+            <a href="#">Reports</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <div>
+                <h1>Add Hospital</h1>
+                <p>Register a new hospital in the blood bank system.</p>
+            </div>
+
+            <div class="admin-info">
+                Admin: {{ admin_name }}
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="form-card">
+
+            <h2>Hospital Information</h2>
+
+            <form method="POST" action="{{ url_for('add_hospital') }}">
+
+                <label for="hospital_name">Hospital Name *</label>
+                <input
+                    type="text"
+                    id="hospital_name"
+                    name="hospital_name"
+                    maxlength="150"
+                    required
+                >
+
+                <label for="contact_person">Contact Person</label>
+                <input
+                    type="text"
+                    id="contact_person"
+                    name="contact_person"
+                    maxlength="100"
+                >
+
+                <label for="phone">Phone Number *</label>
+                <input
+                    type="tel"
+                    id="phone"
+                    name="phone"
+                    maxlength="15"
+                    required
+                >
+
+                <label for="email">Email Address</label>
+                <input
+                    type="email"
+                    id="email"
+                    name="email"
+                    maxlength="120"
+                >
+
+                <label for="address">Hospital Address</label>
+                <textarea
+                    id="address"
+                    name="address"
+                    placeholder="Enter the complete hospital address"
+                ></textarea>
+
+                <button type="submit">Save Hospital</button>
+
+                <a href="{{ url_for('hospitals') }}" class="cancel-link">
+                    Cancel
+                </a>
+
+            </form>
+
+        </div>
+
+        <footer>
+            Blood Bank Management System © 2026
+        </footer>
+
+    </main>
+</div>
+
+</body>
+</html>

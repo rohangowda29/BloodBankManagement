@@ -1,0 +1,480 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Requests | Blood Bank Management</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .requests-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 25px;
+            overflow-x: auto;
+        }
+
+        .requests-card h2 {
+            color: #780000;
+            margin-bottom: 20px;
+        }
+
+        .request-form {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: 15px;
+            max-width: 750px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .form-group label {
+            font-weight: bold;
+            color: #333;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            box-sizing: border-box;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        .primary-button {
+            width: auto;
+            padding: 12px 22px;
+            background: #a4161a;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            font-weight: bold;
+        }
+
+        .primary-button:hover {
+            background: #780000;
+        }
+
+        .request-table {
+            width: 100%;
+            min-width: 950px;
+            border-collapse: collapse;
+        }
+
+        .request-table th,
+        .request-table td {
+            padding: 13px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        .request-table th {
+            background: #780000;
+            color: white;
+        }
+
+        .request-table tr:hover {
+            background: #fff5f5;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            white-space: nowrap;
+        }
+
+        .pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .approved {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .partially-fulfilled {
+            background: #cce5ff;
+            color: #004085;
+        }
+
+        .fulfilled {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .rejected {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .cancelled {
+            background: #e2e3e5;
+            color: #383d41;
+        }
+
+        .urgency {
+            font-weight: bold;
+        }
+
+        .emergency {
+            color: #b00020;
+        }
+
+        .urgent {
+            color: #d97706;
+        }
+
+        .normal {
+            color: #176b35;
+        }
+
+        .status-form {
+            display: flex;
+            align-items: center;
+            gap: 7px;
+            min-width: 190px;
+        }
+
+        .status-form select {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+            min-width: 115px;
+        }
+
+        .status-form button {
+            width: auto;
+            padding: 8px 11px;
+            background: #a4161a;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .edit-button {
+            display: inline-block;
+            padding: 8px 12px;
+            background: #e2f0ff;
+            color: #004085;
+            text-decoration: none;
+            border-radius: 5px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        .error {
+            background: #ffe5e5;
+            color: #b00020;
+        }
+
+        .success {
+            background: #e4f5e9;
+            color: #176b35;
+        }
+
+        .empty-row {
+            text-align: center !important;
+            padding: 25px !important;
+        }
+
+        @media (max-width: 650px) {
+            .request-form {
+                grid-template-columns: 1fr;
+            }
+
+            .form-group.full-width {
+                grid-column: auto;
+            }
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+
+        <h2>🩸 Blood Bank</h2>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}">🏠 Dashboard</a>
+            <a href="{{ url_for('donors') }}">👥 Donors</a>
+            <a href="{{ url_for('donations') }}">🩸 Donations</a>
+            <a href="{{ url_for('inventory') }}">🧪 Blood Inventory</a>
+            <a href="{{ url_for('hospitals') }}">🏥 Hospitals</a>
+            <a href="{{ url_for('blood_requests') }}" class="active">📋 Blood Requests</a>
+            <a href="#">🚚 Distribution</a>
+            <a href="#">📊 Reports</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="logout-link">
+            🚪 Logout
+        </a>
+
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+
+            <div>
+                <h1>Blood Request Management</h1>
+                <p>Create, monitor and manage hospital blood requests.</p>
+            </div>
+
+            <div class="admin-info">
+                👤 {{ admin_name }}
+            </div>
+
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <section class="requests-card">
+
+            <h2>Register New Blood Request</h2>
+
+            <form method="POST"
+                  action="{{ url_for('add_blood_request') }}"
+                  class="request-form">
+
+                <div class="form-group full-width">
+                    <label for="hospital_id">Select Hospital</label>
+
+                    <select id="hospital_id" name="hospital_id" required>
+                        <option value="">Choose Hospital</option>
+
+                        {% for hospital in hospitals %}
+                            <option value="{{ hospital.hospital_id }}">
+                                {{ hospital.hospital_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="blood_group_id">Blood Group</label>
+
+                    <select id="blood_group_id" name="blood_group_id" required>
+                        <option value="">Select Blood Group</option>
+
+                        {% for group in blood_groups %}
+                            <option value="{{ group.blood_group_id }}">
+                                {{ group.group_code }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="units_requested">Units Required</label>
+
+                    <input
+                        type="number"
+                        id="units_requested"
+                        name="units_requested"
+                        min="1"
+                        placeholder="Enter number of units"
+                        required
+                    >
+                </div>
+
+                <div class="form-group full-width">
+                    <label for="urgency">Urgency</label>
+
+                    <select id="urgency" name="urgency" required>
+                        <option value="Normal">Normal</option>
+                        <option value="Urgent">Urgent</option>
+                        <option value="Emergency">Emergency</option>
+                    </select>
+                </div>
+
+                <div class="form-group full-width">
+                    <button type="submit" class="primary-button">
+                        Submit Blood Request
+                    </button>
+                </div>
+
+            </form>
+
+        </section>
+
+        <section class="requests-card">
+
+            <h2>Blood Request Records</h2>
+
+            {% if requests %}
+
+            <table class="request-table">
+
+                <thead>
+                    <tr>
+                        <th>Request ID</th>
+                        <th>Hospital</th>
+                        <th>Blood Group</th>
+                        <th>Units</th>
+                        <th>Request Date</th>
+                        <th>Urgency</th>
+                        <th>Status</th>
+                        <th>Update Status</th>
+                        <th>Edit</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+
+                    {% for item in requests %}
+
+                    <tr>
+                        <td>{{ item.request_id }}</td>
+
+                        <td>{{ item.hospital_name }}</td>
+
+                        <td>{{ item.group_code }}</td>
+
+                        <td>{{ item.units_requested }}</td>
+
+                        <td>{{ item.request_date }}</td>
+
+                        <td>
+                            <span class="urgency {{ item.urgency|lower }}">
+                                {{ item.urgency }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="status {{ item.request_status|lower|replace(' ', '-') }}">
+                                {{ item.request_status }}
+                            </span>
+                        </td>
+
+                        <td>
+
+                            {% if item.request_status in ['Pending', 'Approved', 'Partially Fulfilled'] %}
+
+                            <form
+                                method="POST"
+                                action="{{ url_for('update_blood_request', request_id=item.request_id) }}"
+                                class="status-form"
+                            >
+
+                                <select name="request_status" required>
+                                    <option value="Pending"
+                                        {% if item.request_status == 'Pending' %}selected{% endif %}>
+                                        Pending
+                                    </option>
+
+                                    <option value="Approved"
+                                        {% if item.request_status == 'Approved' %}selected{% endif %}>
+                                        Approved
+                                    </option>
+
+                                    <option value="Partially Fulfilled"
+                                        {% if item.request_status == 'Partially Fulfilled' %}selected{% endif %}>
+                                        Partially Fulfilled
+                                    </option>
+
+                                    <option value="Fulfilled"
+                                        {% if item.request_status == 'Fulfilled' %}selected{% endif %}>
+                                        Fulfilled
+                                    </option>
+
+                                    <option value="Rejected"
+                                        {% if item.request_status == 'Rejected' %}selected{% endif %}>
+                                        Rejected
+                                    </option>
+
+                                    <option value="Cancelled"
+                                        {% if item.request_status == 'Cancelled' %}selected{% endif %}>
+                                        Cancelled
+                                    </option>
+                                </select>
+
+                                <button type="submit">Update</button>
+
+                            </form>
+
+                            {% else %}
+
+                                <span>Closed</span>
+
+                            {% endif %}
+
+                        </td>
+
+                        <td>
+                            {% if item.request_status in ['Pending', 'Rejected', 'Cancelled'] %}
+
+                                <a
+                                    href="{{ url_for('edit_blood_request', request_id=item.request_id) }}"
+                                    class="edit-button"
+                                >
+                                    Edit
+                                </a>
+
+                            {% else %}
+
+                                <span>Not editable</span>
+
+                            {% endif %}
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                </tbody>
+
+            </table>
+
+            {% else %}
+
+                <div class="empty-row">
+                    No blood requests have been registered yet.
+                </div>
+
+            {% endif %}
+
+        </section>
+
+        <footer>
+            Blood Bank Management System © 2026
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

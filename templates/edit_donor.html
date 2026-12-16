@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Donor | Blood Bank Management</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="dashboard-body">
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <h2>🩸 Blood Bank</h2>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('donors') }}" class="active">Donors</a>
+            <a href="#">Donations</a>
+            <a href="#">Blood Inventory</a>
+            <a href="#">Hospitals</a>
+            <a href="#">Blood Requests</a>
+            <a href="#">Distribution</a>
+            <a href="#">Reports</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <div class="dashboard-header">
+            <div>
+                <h1>Edit Donor</h1>
+                <p>Update donor information</p>
+            </div>
+
+            <div class="admin-info">
+                Admin: {{ admin_name }}
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="error-message">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="dashboard-content">
+
+            <form method="POST">
+
+                <label for="full_name">Full Name</label>
+                <input type="text" id="full_name" name="full_name"
+                       value="{{ donor.full_name }}" required>
+
+                <label for="date_of_birth">Date of Birth</label>
+                <input type="date" id="date_of_birth" name="date_of_birth"
+                       value="{{ donor.date_of_birth }}" max="{{ today }}" required>
+
+                <label for="gender">Gender</label>
+                <select id="gender" name="gender" required>
+                    <option value="Male" {% if donor.gender == 'Male' %}selected{% endif %}>Male</option>
+                    <option value="Female" {% if donor.gender == 'Female' %}selected{% endif %}>Female</option>
+                    <option value="Other" {% if donor.gender == 'Other' %}selected{% endif %}>Other</option>
+                </select>
+
+                <label for="phone">Phone</label>
+                <input type="tel" id="phone" name="phone"
+                       value="{{ donor.phone }}" required>
+
+                <label for="email">Email</label>
+                <input type="email" id="email" name="email"
+                       value="{{ donor.email or '' }}">
+
+                <label for="address">Address</label>
+                <textarea id="address" name="address" rows="4"
+                          style="width:100%; padding:13px; margin-bottom:22px; border:1px solid #ddd; border-radius:8px;">{{ donor.address or '' }}</textarea>
+
+                <label for="blood_group_id">Blood Group</label>
+                <select id="blood_group_id" name="blood_group_id" required
+                        style="width:100%; padding:13px; margin-bottom:22px; border:1px solid #ddd; border-radius:8px;">
+                    {% for group in blood_groups %}
+                        <option value="{{ group.blood_group_id }}"
+                            {% if group.blood_group_id == donor.blood_group_id %}selected{% endif %}>
+                            {{ group.group_code }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <button type="submit">Update Donor</button>
+
+            </form>
+
+            <p style="margin-top:20px;">
+                <a href="{{ url_for('donors') }}">← Back to Donors</a>
+            </p>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

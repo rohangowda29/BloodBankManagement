@@ -1,0 +1,221 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Blood Unit | Blood Bank Management</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            display: block;
+            background: #f4f6f9;
+            padding: 0;
+        }
+
+        .form-card {
+            background: white;
+            max-width: 750px;
+            padding: 30px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.06);
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: bold;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ddd;
+            border-radius: 7px;
+            font-size: 15px;
+        }
+
+        .form-group input:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: #c1121f;
+        }
+
+        .primary-button {
+            display: inline-block;
+            width: auto;
+            padding: 12px 22px;
+            background: #a4161a;
+            color: white;
+            border: none;
+            border-radius: 7px;
+            cursor: pointer;
+            text-decoration: none;
+            font-size: 15px;
+        }
+
+        .primary-button:hover {
+            background: #780000;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-left: 12px;
+            color: #780000;
+            text-decoration: none;
+        }
+
+        .info-box {
+            background: #fff3cd;
+            color: #856404;
+            padding: 14px;
+            border-radius: 7px;
+            margin-bottom: 22px;
+            line-height: 1.5;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        .error {
+            background: #ffe5e5;
+            color: #b00020;
+        }
+
+        .success {
+            background: #e4f5e9;
+            color: #176b35;
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <h2>Blood Bank</h2>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('donors') }}">Donors</a>
+            <a href="{{ url_for('donations') }}">Donations</a>
+            <a href="{{ url_for('inventory') }}" class="active">Blood Inventory</a>
+            <a href="#">Hospitals</a>
+            <a href="#">Blood Requests</a>
+            <a href="#">Distribution</a>
+            <a href="#">Reports</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <div>
+                <h1>Add Blood Unit</h1>
+                <p>Register a collected donation in blood inventory.</p>
+            </div>
+
+            <div class="admin-info">
+                Admin: {{ admin_name }}
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="form-card">
+
+            <div class="info-box">
+                <strong>Important:</strong>
+                Newly registered blood units will automatically receive
+                Pending screening status and Quarantined unit status.
+                They cannot become available until screening is passed.
+            </div>
+
+            <form method="POST" action="{{ url_for('add_inventory_unit') }}">
+
+                <div class="form-group">
+                    <label for="donation_id">Select Collected Donation</label>
+
+                    <select id="donation_id" name="donation_id" required>
+                        <option value="">-- Select Donation --</option>
+
+                        {% for donation in donations %}
+                            <option value="{{ donation.donation_id }}"
+                                {% if request.form.get('donation_id') == donation.donation_id|string %}selected{% endif %}>
+                                Donation #{{ donation.donation_id }}
+                                - {{ donation.full_name }}
+                                - {{ donation.group_code }}
+                                - {{ donation.donation_date }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="unit_code">Blood Unit Code</label>
+
+                    <input
+                        type="text"
+                        id="unit_code"
+                        name="unit_code"
+                        placeholder="Example: BBU009"
+                        maxlength="30"
+                        value="{{ request.form.get('unit_code', '') }}"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="expires_at">Expiry Date</label>
+
+                    <input
+                        type="date"
+                        id="expires_at"
+                        name="expires_at"
+                        min="{{ today }}"
+                        required
+                    >
+                </div>
+
+                <button type="submit" class="primary-button">
+                    Add Blood Unit
+                </button>
+
+                <a href="{{ url_for('inventory') }}" class="back-link">
+                    Cancel
+                </a>
+
+            </form>
+
+            {% if not donations %}
+                <p style="margin-top: 20px; color: #b00020;">
+                    No eligible collected donations are currently available.
+                </p>
+            {% endif %}
+
+        </div>
+
+    </main>
+</div>
+
+</body>
+</html>

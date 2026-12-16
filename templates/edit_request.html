@@ -1,0 +1,259 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Edit Blood Request | Blood Bank Management</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .page-content {
+            padding: 30px;
+        }
+
+        .form-container {
+            max-width: 750px;
+            margin: 25px auto;
+            padding: 30px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 3px 15px rgba(0,0,0,0.08);
+        }
+
+        .form-container h2 {
+            margin-top: 0;
+            margin-bottom: 8px;
+        }
+
+        .form-description {
+            color: #666;
+            margin-bottom: 25px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group select {
+            width: 100%;
+            padding: 12px;
+            border: 1px solid #ccc;
+            border-radius: 6px;
+            font-size: 15px;
+            box-sizing: border-box;
+        }
+
+        .form-actions {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+            flex-wrap: wrap;
+        }
+
+        .save-btn,
+        .cancel-btn {
+            display: inline-block;
+            padding: 12px 22px;
+            border: none;
+            border-radius: 6px;
+            text-decoration: none;
+            font-size: 15px;
+            cursor: pointer;
+        }
+
+        .save-btn {
+            background: #c62828;
+            color: white;
+        }
+
+        .cancel-btn {
+            background: #eeeeee;
+            color: #333;
+        }
+
+        .request-info {
+            background: #fff3f3;
+            border-left: 4px solid #c62828;
+            padding: 12px 15px;
+            margin-bottom: 22px;
+            border-radius: 5px;
+        }
+
+        .flash-message {
+            padding: 12px 15px;
+            margin: 15px 0;
+            border-radius: 6px;
+        }
+
+        .flash-message.error {
+            background: #ffebee;
+            color: #b71c1c;
+        }
+
+        .flash-message.success {
+            background: #e8f5e9;
+            color: #1b5e20;
+        }
+
+        @media (max-width: 600px) {
+            .page-content {
+                padding: 15px;
+            }
+
+            .form-container {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<div class="container">
+
+    <aside class="sidebar">
+        <h2>Blood Bank</h2>
+
+        <ul>
+            <li><a href="{{ url_for('dashboard') }}">Dashboard</a></li>
+            <li><a href="{{ url_for('donors') }}">Donors</a></li>
+            <li><a href="{{ url_for('donations') }}">Donations</a></li>
+            <li><a href="{{ url_for('inventory') }}">Blood Inventory</a></li>
+            <li><a href="{{ url_for('hospitals') }}">Hospitals</a></li>
+            <li><a href="{{ url_for('blood_requests') }}">Blood Requests</a></li>
+            <li><a href="#">Distribution</a></li>
+            <li><a href="#">Reports</a></li>
+            <li><a href="{{ url_for('logout') }}">Logout</a></li>
+        </ul>
+    </aside>
+
+    <main class="page-content">
+
+        <h1>Edit Blood Request</h1>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="flash-message {{ category }}">
+                        {{ message }}
+                    </div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="form-container">
+
+            <h2>Request #{{ blood_request.request_id }}</h2>
+
+            <p class="form-description">
+                Update the hospital, blood group, requested units, or urgency.
+            </p>
+
+            <div class="request-info">
+                Current status:
+                <strong>{{ blood_request.request_status }}</strong>
+                <br>
+                {% if blood_request.request_status in ['Rejected', 'Cancelled'] %}
+                    Saving this request will resubmit it with Pending status.
+                {% else %}
+                    Saving this request will keep its Pending status.
+                {% endif %}
+            </div>
+
+            <form method="POST"
+                  action="{{ url_for('edit_blood_request', request_id=blood_request.request_id) }}">
+
+                <div class="form-group">
+                    <label for="hospital_id">Hospital</label>
+
+                    <select name="hospital_id" id="hospital_id" required>
+                        <option value="">Select Hospital</option>
+
+                        {% for hospital in hospitals %}
+                            <option value="{{ hospital.hospital_id }}"
+                                {% if hospital.hospital_id == blood_request.hospital_id %}selected{% endif %}>
+                                {{ hospital.hospital_name }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="blood_group_id">Blood Group</label>
+
+                    <select name="blood_group_id" id="blood_group_id" required>
+                        <option value="">Select Blood Group</option>
+
+                        {% for group in blood_groups %}
+                            <option value="{{ group.blood_group_id }}"
+                                {% if group.blood_group_id == blood_request.blood_group_id %}selected{% endif %}>
+                                {{ group.group_code }}
+                            </option>
+                        {% endfor %}
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="units_requested">Units Requested</label>
+
+                    <input
+                        type="number"
+                        name="units_requested"
+                        id="units_requested"
+                        min="1"
+                        value="{{ blood_request.units_requested }}"
+                        required
+                    >
+                </div>
+
+                <div class="form-group">
+                    <label for="urgency">Urgency</label>
+
+                    <select name="urgency" id="urgency" required>
+                        <option value="Normal"
+                            {% if blood_request.urgency == 'Normal' %}selected{% endif %}>
+                            Normal
+                        </option>
+
+                        <option value="Urgent"
+                            {% if blood_request.urgency == 'Urgent' %}selected{% endif %}>
+                            Urgent
+                        </option>
+
+                        <option value="Emergency"
+                            {% if blood_request.urgency == 'Emergency' %}selected{% endif %}>
+                            Emergency
+                        </option>
+                    </select>
+                </div>
+
+                <div class="form-actions">
+                    <button type="submit" class="save-btn">
+                        Save and Resubmit
+                    </button>
+
+                    <a href="{{ url_for('blood_requests') }}"
+                       class="cancel-btn">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+
+    </main>
+
+</div>
+
+</body>
+</html>

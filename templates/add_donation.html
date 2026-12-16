@@ -1,0 +1,166 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Add Donation | Blood Bank Management</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        .donation-form {
+            max-width: 650px;
+        }
+
+        .donation-form select,
+        .donation-form textarea {
+            width: 100%;
+            padding: 13px;
+            margin-bottom: 22px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+            font-size: 14px;
+        }
+
+        .donation-form input {
+            width: 100%;
+        }
+
+        .back-link {
+            display: inline-block;
+            margin-top: 20px;
+            color: #780000;
+            text-decoration: none;
+        }
+
+        .form-note {
+            color: #777;
+            font-size: 13px;
+            margin-bottom: 20px;
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <h2>🩸 Blood Bank</h2>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('donors') }}">Donors</a>
+            <a href="{{ url_for('donations') }}" class="active">Donations</a>
+            <a href="#">Blood Inventory</a>
+            <a href="#">Hospitals</a>
+            <a href="#">Blood Requests</a>
+            <a href="#">Distribution</a>
+            <a href="#">Reports</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <div class="dashboard-header">
+            <div>
+                <h1>Record New Donation</h1>
+                <p>Enter the details of a blood donation</p>
+            </div>
+
+            <div class="admin-info">
+                Admin: {{ admin_name }}
+            </div>
+        </div>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% if messages %}
+                {% for category, message in messages %}
+                    <div class="error-message">{{ message }}</div>
+                {% endfor %}
+            {% endif %}
+        {% endwith %}
+
+        <div class="dashboard-content donation-form">
+
+            <form method="POST" action="{{ url_for('add_donation') }}">
+
+                <label for="donor_id">Select Donor</label>
+
+                <select id="donor_id" name="donor_id" required>
+                    <option value="">Choose a registered donor</option>
+
+                    {% for donor in donors %}
+                        <option value="{{ donor.donor_id }}">
+                            {{ donor.full_name }} — {{ donor.group_code }}
+                        </option>
+                    {% endfor %}
+                </select>
+
+                <label for="donation_date">Donation Date</label>
+
+                <input
+                    type="date"
+                    id="donation_date"
+                    name="donation_date"
+                    max="{{ today }}"
+                    required
+                >
+
+                <label for="volume_ml">Blood Volume (ml)</label>
+
+                <input
+                    type="number"
+                    id="volume_ml"
+                    name="volume_ml"
+                    min="1"
+                    max="1000"
+                    placeholder="Enter volume in ml"
+                    required
+                >
+
+                <label for="donation_status">Donation Status</label>
+
+                <select id="donation_status" name="donation_status" required>
+                    <option value="Collected">Collected</option>
+                    <option value="Rejected">Rejected</option>
+                    <option value="Cancelled">Cancelled</option>
+                </select>
+
+                <label for="notes">Additional Notes</label>
+
+                <textarea
+                    id="notes"
+                    name="notes"
+                    rows="4"
+                    placeholder="Enter any additional information..."
+                ></textarea>
+
+                <p class="form-note">
+                    Recording a donation does not automatically make a blood unit available.
+                    Screening and inventory processing will be handled separately.
+                </p>
+
+                <button type="submit">Save Donation</button>
+
+            </form>
+
+            <a href="{{ url_for('donations') }}" class="back-link">
+                ← Back to Donations
+            </a>
+
+        </div>
+
+        <footer>
+            Blood Bank Management System © 2026
+        </footer>
+
+    </main>
+
+</div>
+
+</body>
+</html>

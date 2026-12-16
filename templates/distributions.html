@@ -1,0 +1,147 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distribution Management | Blood Bank</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body { display:block; background:#f4f6f9; padding:0; }
+        .distribution-card {
+            background:white; padding:25px; border-radius:12px;
+            box-shadow:0 4px 15px rgba(0,0,0,.05); overflow-x:auto;
+            margin-bottom:25px;
+        }
+        table { width:100%; border-collapse:collapse; min-width:850px; }
+        th,td { padding:14px; border-bottom:1px solid #eee; text-align:left; font-size:14px; }
+        th { background:#780000; color:white; }
+        tr:hover { background:#fafafa; }
+        .form-grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(220px,1fr)); gap:18px; }
+        .form-group label { display:block; margin-bottom:8px; font-weight:bold; }
+        .form-group select { width:100%; padding:11px; border:1px solid #ddd; border-radius:6px; }
+        .submit-button { margin-top:18px; padding:12px 20px; background:#a4161a; color:white; border:0; border-radius:7px; cursor:pointer; font-weight:bold; }
+        .message { padding:12px; border-radius:7px; margin-bottom:15px; }
+        .success { background:#e4f5e9; color:#176b35; }
+        .error { background:#ffe5e5; color:#b00020; }
+        .empty-message { padding:25px; text-align:center; color:#777; }
+        .status { padding:6px 10px; border-radius:20px; font-size:12px; font-weight:bold; background:#d4edda; color:#155724; }
+    </style>
+</head>
+
+<body class="dashboard-body">
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <h2>Blood Bank</h2>
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('donors') }}">Donors</a>
+            <a href="{{ url_for('donations') }}">Donations</a>
+            <a href="{{ url_for('inventory') }}">Blood Inventory</a>
+            <a href="{{ url_for('hospitals') }}">Hospitals</a>
+            <a href="{{ url_for('blood_requests') }}">Blood Requests</a>
+            <a href="{{ url_for('distributions') }}" class="active">Distribution</a>
+            <a href="#">Reports</a>
+        </nav>
+        <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <div>
+                <h1>Distribution Management</h1>
+                <p>Issue approved blood units to hospitals.</p>
+            </div>
+            <div class="admin-info">Admin: {{ admin_name }}</div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="distribution-card">
+            <h2>Record Blood Distribution</h2>
+
+            <form method="POST" action="{{ url_for('add_distribution') }}">
+                <div class="form-grid">
+
+                    <div class="form-group">
+                        <label for="request_id">Approved Blood Request</label>
+                        <select name="request_id" id="request_id" required>
+                            <option value="">Select Request</option>
+                            {% for item in eligible_requests %}
+                                <option value="{{ item.request_id }}">
+                                    #{{ item.request_id }} -
+                                    {{ item.hospital_name }} -
+                                    {{ item.group_code }} -
+                                    {{ item.remaining_units }} unit(s) remaining
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="unit_id">Available Blood Unit</label>
+                        <select name="unit_id" id="unit_id" required>
+                            <option value="">Select Blood Unit</option>
+                            {% for unit in available_units %}
+                                <option value="{{ unit.unit_id }}">
+                                    {{ unit.unit_code }} - {{ unit.group_code }}
+                                </option>
+                            {% endfor %}
+                        </select>
+                    </div>
+
+                </div>
+
+                <button type="submit" class="submit-button">
+                    Record Distribution
+                </button>
+            </form>
+        </div>
+
+        <div class="distribution-card">
+            <h2>Distribution History</h2>
+
+            {% if distributions %}
+            <table>
+                <thead>
+                    <tr>
+                        <th>Distribution ID</th>
+                        <th>Request ID</th>
+                        <th>Hospital</th>
+                        <th>Blood Group</th>
+                        <th>Unit Code</th>
+                        <th>Admin</th>
+                        <th>Distributed At</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for item in distributions %}
+                    <tr>
+                        <td>{{ item.distribution_id }}</td>
+                        <td>{{ item.request_id }}</td>
+                        <td>{{ item.hospital_name }}</td>
+                        <td>{{ item.group_code }}</td>
+                        <td>{{ item.unit_code }}</td>
+                        <td>{{ item.admin_name }}</td>
+                        <td>{{ item.distributed_at }}</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+            {% else %}
+                <div class="empty-message">No distributions recorded yet.</div>
+            {% endif %}
+        </div>
+
+        <footer>Blood Bank Management System © 2026</footer>
+    </main>
+</div>
+</body>
+</html>

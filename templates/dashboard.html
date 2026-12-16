@@ -1,0 +1,113 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | Blood Bank Management</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body class="dashboard-body">
+
+    <div class="dashboard-container">
+
+        <aside class="sidebar">
+
+            <h2>🩸 Blood Bank</h2>
+
+            <nav>
+                <a href="{{ url_for('dashboard') }}" class="active">🏠 Dashboard</a>
+                <a href="{{ url_for('donors') }}">👥 Donors</a>
+                <a href="{{ url_for('donations') }}">🩸 Donations</a>
+                <a href="{{ url_for('inventory') }}">🧪 Blood Inventory</a>
+                <a href="{{ url_for('hospitals') }}">🏥 Hospitals</a>
+                <a href="#">📋 Blood Requests</a>
+                <a href="#">🚚 Distribution</a>
+                <a href="#">📊 Reports</a>
+            </nav>
+
+            <a href="{{ url_for('logout') }}" class="logout-link">
+                🚪 Logout
+            </a>
+
+        </aside>
+
+        <main class="dashboard-main">
+
+            <header class="dashboard-header">
+
+                <div>
+                    <h1>Dashboard</h1>
+                    <p>Welcome to the Blood Bank Management System</p>
+                </div>
+
+                <div class="admin-info">
+                    👤 {{ admin_name }}
+                </div>
+
+            </header>
+
+            <section class="stats-grid">
+
+                <div class="stat-card">
+                    <h3>👥 Total Donors</h3>
+                    <p>{{ total_donors }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>🩸 Total Donations</h3>
+                    <p>{{ total_donations }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>🧪 Available Blood Units</h3>
+                    <p>{{ available_units }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>🏥 Total Hospitals</h3>
+                    <p>{{ total_hospitals }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>📋 Pending Requests</h3>
+                    <p>{{ pending_requests }}</p>
+                </div>
+
+                <div class="stat-card">
+                    <h3>🚚 Total Distributions</h3>
+                    <p>{{ total_distributions }}</p>
+                </div>
+
+            </section>
+
+            <section class="dashboard-content">
+
+                <h2>System Overview</h2>
+
+                <p>
+                    Welcome to the Blood Bank Management System.
+                    This system helps administrators manage donors,
+                    record blood donations, monitor blood inventory,
+                    manage hospital requests and track blood distribution.
+                </p>
+
+                <p>
+                    Use the navigation menu on the left to access
+                    the different modules of the application.
+                </p>
+
+            </section>
+
+            <footer>
+                Blood Bank Management System © 2026
+            </footer>
+
+        </main>
+
+    </div>
+
+</body>
+</html>

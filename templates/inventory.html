@@ -1,0 +1,293 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Blood Inventory | Blood Bank Management</title>
+
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+    <style>
+        body {
+            display: block;
+            background: #f4f6f9;
+            padding: 0;
+        }
+
+        .inventory-card {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            overflow-x: auto;
+        }
+
+        .inventory-actions {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 15px;
+            flex-wrap: wrap;
+            margin-bottom: 22px;
+        }
+
+        .add-button {
+            display: inline-block;
+            padding: 12px 20px;
+            background: #a4161a;
+            color: white;
+            text-decoration: none;
+            border-radius: 7px;
+            font-weight: bold;
+        }
+
+        .add-button:hover {
+            background: #780000;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            min-width: 950px;
+        }
+
+        th, td {
+            padding: 14px;
+            border-bottom: 1px solid #eee;
+            text-align: left;
+            font-size: 14px;
+        }
+
+        th {
+            background: #780000;
+            color: white;
+        }
+
+        tr:hover {
+            background: #fafafa;
+        }
+
+        .status {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .available {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .quarantined {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .expired, .failed {
+            background: #f8d7da;
+            color: #721c24;
+        }
+
+        .passed {
+            background: #d4edda;
+            color: #155724;
+        }
+
+        .pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .screening-form {
+            display: flex;
+            gap: 7px;
+            align-items: center;
+        }
+
+        .screening-form select {
+            padding: 8px;
+            border: 1px solid #ddd;
+            border-radius: 6px;
+        }
+
+        .screening-form button {
+            width: auto;
+            padding: 8px 12px;
+            background: #a4161a;
+            border-radius: 6px;
+            font-size: 12px;
+        }
+
+        .message {
+            padding: 12px;
+            border-radius: 7px;
+            margin-bottom: 15px;
+        }
+
+        .error {
+            background: #ffe5e5;
+            color: #b00020;
+        }
+
+        .success {
+            background: #e4f5e9;
+            color: #176b35;
+        }
+
+        .empty-message {
+            padding: 25px;
+            text-align: center;
+            color: #777;
+        }
+    </style>
+</head>
+
+<body class="dashboard-body">
+
+<div class="dashboard-container">
+
+    <aside class="sidebar">
+        <h2>Blood Bank</h2>
+
+        <nav>
+            <a href="{{ url_for('dashboard') }}">Dashboard</a>
+            <a href="{{ url_for('donors') }}">Donors</a>
+            <a href="{{ url_for('donations') }}">Donations</a>
+            <a href="{{ url_for('inventory') }}" class="active">Blood Inventory</a>
+            <a href="{{ url_for('hospitals') }}">Hospitals</a>
+            <a href="#">Blood Requests</a>
+            <a href="#">Distribution</a>
+            <a href="#">Reports</a>
+        </nav>
+
+        <a href="{{ url_for('logout') }}" class="logout-link">Logout</a>
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+            <div>
+                <h1>Blood Inventory</h1>
+                <p>Manage blood units, screening and availability.</p>
+            </div>
+
+            <div class="admin-info">
+                Admin: {{ admin_name }}
+            </div>
+        </header>
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="message {{ category }}">
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endwith %}
+
+        <div class="inventory-card">
+
+            <div class="inventory-actions">
+                <h2>Blood Units</h2>
+
+                <a href="{{ url_for('add_inventory_unit') }}" class="add-button">
+                    + Add Blood Unit
+                </a>
+            </div>
+
+            {% if inventory %}
+
+            <table>
+                <thead>
+                    <tr>
+                        <th>Unit ID</th>
+                        <th>Unit Code</th>
+                        <th>Donor</th>
+                        <th>Blood Group</th>
+                        <th>Collected Date</th>
+                        <th>Expiry Date</th>
+                        <th>Screening</th>
+                        <th>Unit Status</th>
+                        <th>Update Screening</th>
+                    </tr>
+                </thead>
+
+                <tbody>
+                    {% for unit in inventory %}
+                    <tr>
+                        <td>{{ unit.unit_id }}</td>
+                        <td><strong>{{ unit.unit_code }}</strong></td>
+                        <td>{{ unit.full_name }}</td>
+                        <td>{{ unit.group_code }}</td>
+                        <td>{{ unit.collected_at }}</td>
+                        <td>{{ unit.expires_at }}</td>
+
+                        <td>
+                            <span class="status {{ unit.screening_status|lower }}">
+                                {{ unit.screening_status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            <span class="status {{ unit.unit_status|lower }}">
+                                {{ unit.unit_status }}
+                            </span>
+                        </td>
+
+                        <td>
+                            {% if unit.unit_status == 'Issued' %}
+                                <span>Already issued</span>
+                            {% else %}
+                                <form
+                                    class="screening-form"
+                                    method="POST"
+                                    action="{{ url_for('update_inventory', unit_id=unit.unit_id) }}"
+                                >
+                                    <select name="screening_status" required>
+                                        <option value="Pending"
+                                            {% if unit.screening_status == 'Pending' %}selected{% endif %}>
+                                            Pending
+                                        </option>
+
+                                        <option value="Passed"
+                                            {% if unit.screening_status == 'Passed' %}selected{% endif %}>
+                                            Passed
+                                        </option>
+
+                                        <option value="Failed"
+                                            {% if unit.screening_status == 'Failed' %}selected{% endif %}>
+                                            Failed
+                                        </option>
+                                    </select>
+
+                                    <button type="submit">Update</button>
+                                </form>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+
+            {% else %}
+
+                <div class="empty-message">
+                    No blood units have been registered yet.
+                </div>
+
+            {% endif %}
+
+        </div>
+
+        <footer>
+            Blood Bank Management System © 2026
+        </footer>
+
+    </main>
+</div>
+
+</body>
+</html>
+
