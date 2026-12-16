@@ -2,7 +2,7 @@ from flask import Flask, render_template, request, redirect, url_for, session, f
 import mysql.connector
 from mysql.connector import IntegrityError
 from werkzeug.security import check_password_hash
-from config import DB_CONFIG
+from database import DB_CONFIG
 from datetime import date
 import os
 
